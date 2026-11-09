@@ -1,0 +1,119 @@
+categoria,clase,servicios_2026,fenomeno_lgpc,referencia_nfirs
+Incendios,INCENDIO BASURA,2092,Químico-tecnológico,100 Fire
+Incendios,INCENDIO CASA,1107,Químico-tecnológico,100 Fire
+Incendios,INCENDIO ZACATALES,551,Químico-tecnológico,100 Fire
+Incendios,INCENDIO VEHICULO,482,Químico-tecnológico,100 Fire
+Incendios,INCENDIO EN LOTE BALDIO,356,Químico-tecnológico,100 Fire
+Incendios,INCENDIO OTROS,153,Químico-tecnológico,100 Fire
+Incendios,INCENDIO FORESTAL,144,Químico-tecnológico,100 Fire
+Incendios,INCENDIO COMERCIO,110,Químico-tecnológico,100 Fire
+Incendios,INCENDIO POSTES Y TRANSFORMADORES,108,Químico-tecnológico,100 Fire
+Incendios,CONATO CASA,98,Químico-tecnológico,100 Fire
+Incendios,INCENDIO PALMERAS,94,Químico-tecnológico,100 Fire
+Incendios,ZACATAL,81,Químico-tecnológico,100 Fire
+Incendios,INCENDIO ALCANTARILLAS,45,Químico-tecnológico,100 Fire
+Incendios,INCENDIO LLANTAS,44,Químico-tecnológico,100 Fire
+Incendios,INCENDIO CAMION,32,Químico-tecnológico,100 Fire
+Incendios,CONATO OTROS,30,Químico-tecnológico,100 Fire
+Incendios,CONATO COMERCIO,30,Químico-tecnológico,100 Fire
+Incendios,INCENDIO FABRICA,24,Químico-tecnológico,100 Fire
+Incendios,INCENDIO EN EDIFICIO,23,Químico-tecnológico,100 Fire
+Incendios,CONATO VEHICULOS,12,Químico-tecnológico,100 Fire
+Incendios,CONATO FABRICA,4,Químico-tecnológico,100 Fire
+Incendios,INCENDIO OFICINAS,3,Químico-tecnológico,100 Fire
+Incendios,INCENDIO VEHICULO CON VICTIMAS,2,Químico-tecnológico,100 Fire
+Incendios,INCENDIO HOSPITAL,1,Químico-tecnológico,100 Fire
+"Fugas, derrames y explosiones",FUGA DE GAS EN MINA,738,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",FUGA DE GAS EN TANQUE,287,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",OLOR A GAS OTROS,226,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",FUGA DE GAS EN TUBERIA,67,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",FUGA DE GAS OTRAS CAUSAS,66,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",EXPLOSIONES,64,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",DERRAME DE ACEITE,55,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",DERRAME DE COMBUSTIBLE,41,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",OLOR A GAS EN ALCANTARILLAS,27,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",MATERIALES PELIGROSOS OTROS SERVICIOS,21,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",OLOR A SOLVENTES,11,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",DERRAME DE MATERIALES PELIGROSOS EN CASAS,11,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",FUGADE GAS EN VEHICULOS,8,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",FUGA DE GAS EN GASODUCTO,5,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",DERRAME DE MATERIALES PELIGROSOS EN VIA PUBLICA,4,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",DERRAME DE MATERIALES PELIGROSOS EN FABRICAS,3,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",TANQUES DE GAS OTRAS CAUSAS,3,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",TANQUES DE GAS SOBRECARGADOS,1,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+"Fugas, derrames y explosiones",OLOR A QUIMICOS EN ALCANTARILLAS,1,Químico-tecnológico,200 Overpressure/explosion · 400 Hazardous condition (41x–42x)
+Riesgos eléctricos y estructurales,CABLES Y POSTES CAIDOS,570,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,CORTO CIRCUITO,39,Químico-tecnológico,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,ARBOLES APUNTO DE CAER,34,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,CAIDA DE ARBOLES,28,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,POSTES A PUNTO DE CAER,25,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,CORTO ELECTRICO,24,Químico-tecnológico,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,BARDAS A PUNTO DE CAER,7,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,CAIDA DE ANUNCIOS LUMINOSOS,4,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,CASAS A PUNTO DE CAER,1,Socio-organizativo,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Riesgos eléctricos y estructurales,MONITOREO DE ALCANTARILLAS,1,Químico-tecnológico,"400 Hazardous condition (44x eléctrico, 46x riesgo de colapso)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS CHOQUE,1008,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICA LESIONADOS POR CAIDA,447,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PACIENTES ENFERMOS,433,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS OTROS,335,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS VOLCADURA,298,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS ATROPELLADOS,263,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIA MEDICAS PERSONA INCONCIENTE,229,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS LESIONADOS,178,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS LESIONADOS POR ARMA DE FUEGO,166,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS ACCIDENTES DE MOTOCICLETA,128,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PERSONA INTOXICADA,77,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,INTENTO DE SUICIDIO,58,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS CHOQUE MULTIPLE,43,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS TRASLADOS,39,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS ELECTROCUTADOS,38,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS LESIONADOS EN RIÑA,34,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,SALIDA DE CAMINO,29,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS CHOQUE CON ATROPELLADOS,26,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PARO CARDIORRESPIRATORIO,26,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS LESIONADOS POR ARMA BLANCA,24,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PERSONA CON QUEMADURAS,22,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS LESIONADOS MORDEDURA DE CAN,20,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS CHOQUE CON ATRAPADOS,18,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS CHOQUE CON PRENSADOS,16,Socio-organizativo,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PERSONA TIRADA EN VIA PUBLICA,9,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PRENSADOS,6,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Emergencias médicas y accidentes,EMERGENCIAS MEDICAS PARTO EN PROCESO,3,No aplica,"300 Rescue & EMS (32x EMS, 322–324 accidente vial)"
+Rescates,RESCATE ACUATICO EN PLAYAS,36,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE ACUATICO OTROS SERVICIOS,35,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,PERSONA ATRAPADA,28,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE OTROS,25,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RECUPERACIÓN DE CUERPO,17,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE ACUATICO LOCALIZACION DE NIÑOS EXTRAVIADOS,15,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE ACUATICO BUSQUEDA DE CUERPOS,4,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE EN ACANTILADOS,4,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE VOLCADURA,3,Socio-organizativo,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE TRINCHERAS,3,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,PERSONAS ENCERRADAS EN VEHICULO,2,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE ACUATICO EN PRESAS,2,No aplica,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Rescates,RESCATE CHOQUE,2,Socio-organizativo,"300 Rescue & EMS (33x–38x: atrapados, rescate acuático, altura, zanja)"
+Fenómenos naturales,DESLAVE DE CERROS,14,Geológico,800 Severe weather & natural disaster
+Fenómenos naturales,INUNDACIONES,6,Hidrometeorológico,800 Severe weather & natural disaster
+Fenómenos naturales,LLUVIAS OTROS SERVICIOS,4,Hidrometeorológico,800 Severe weather & natural disaster
+Fenómenos naturales,LLUVIAS DERRUMBE DE BARDA,3,Hidrometeorológico,800 Severe weather & natural disaster
+Fenómenos naturales,LLUVIAS DERRUMBE DE CASA,2,Hidrometeorológico,800 Severe weather & natural disaster
+"Servicios, prevención y animales",ANIMALES PELIGROSOS,236,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",LABOR SOCIAL,161,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",RESCATE ACUATICO VIGILANCIA,158,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",RESCATE DE ANIMALES,147,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",OTROS SERVICIOS,75,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",VIGILANCIA ZONA COSTA,41,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",CUBRIR EVENTO,31,Socio-organizativo,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",EVENTO,30,Socio-organizativo,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",ENJAMBRE DE ABEJAS,10,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",OTROS ( INCIDENTES DE RELEVANCIA),4,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",PANAL DE ABEJAS,2,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",SIMULACRO,2,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+"Servicios, prevención y animales",RESCATE ACUATICO PREVENCIONES,1,No aplica,500 Service call (54x animales) · 900 Special (guardias preventivas)
+Apoyo a otras unidades,APOYO A OTRA ESTACION,1190,No aplica,"Aid given (campo de ayuda mutua de NFIRS, no es un tipo de incidente)"
+Apoyo a otras unidades,APOYO A OTRA CORPORACION,264,No aplica,"Aid given (campo de ayuda mutua de NFIRS, no es un tipo de incidente)"
+Apoyo a otras unidades,APOYO A OTRA UNIDAD,37,No aplica,"Aid given (campo de ayuda mutua de NFIRS, no es un tipo de incidente)"
+Cancelados y falsas alarmas,SERVICIO CANCELADO,119,No aplica,600 Good intent (611 cancelado en camino) · 700 False alarm (721 amenaza de bomba)
+Cancelados y falsas alarmas,FALSA ALARMA,37,No aplica,600 Good intent (611 cancelado en camino) · 700 False alarm (721 amenaza de bomba)
+Cancelados y falsas alarmas,UNIDAD CANCELADA,13,No aplica,600 Good intent (611 cancelado en camino) · 700 False alarm (721 amenaza de bomba)
+Cancelados y falsas alarmas,REPORTE DE BOMBA,4,Socio-organizativo,600 Good intent (611 cancelado en camino) · 700 False alarm (721 amenaza de bomba)

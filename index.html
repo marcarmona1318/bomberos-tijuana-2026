@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicios de Bomberos Tijuana 2026</title>
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="in">
+    <h1>Servicios de Bomberos Tijuana 2026</h1>
+    <p><b id="k-total">—</b> servicios en las guardias del <b id="k-desde">—</b> al <b id="k-hasta">—</b>. El bloque más activo es el de <b id="k-pico">—</b> (<b id="k-picopct">—</b> de los servicios).</p>
+  </div></header>
+
+  <nav class="tabs" role="tablist" aria-label="Vistas">
+    <button class="tab" role="tab" data-vista="panorama">Panorama</button>
+    <button class="tab" role="tab" data-vista="estacion">Por estación</button>
+  </nav>
+
+  <section class="filters" aria-label="Filtros">
+    <label>Turno<select id="f-turno"><option value="">Todos</option><option value="PRIMERO">Primero</option><option value="SEGUNDO">Segundo</option><option value="TERCERO">Tercero</option></select></label>
+    <label>Bloque de la guardia<select id="f-bloque"><option value="">Las 24 horas</option><option value="B1">09–15 h</option><option value="B2">15–21 h</option><option value="B3">21–03 h</option><option value="B4">03–09 h</option></select></label>
+    <label>Categoría<select id="f-categoria"></select></label>
+    <label class="wide">Tipo de incidente<select id="f-clase"></select></label>
+    <label>Estación<select id="f-estacion"></select></label>
+    <label>Mes<select id="f-mes"></select></label>
+    <button class="btn" id="f-reset" type="button">Quitar filtros</button>
+  </section>
+
+  <section class="kpis" aria-label="Resumen">
+    <div class="k"><span>Servicios</span><strong id="kp-total">—</strong><em><span id="kp-prom">—</span> por guardia de 24 h</em></div>
+    <div class="k"><span>Personas lesionadas</span><strong id="kp-les">—</strong><em>en <span id="kp-lesserv">—</span> servicios</em></div>
+    <div class="k"><span>Defunciones</span><strong id="kp-def">—</strong><em>en <span id="kp-defserv">—</span> servicios</em></div>
+    <div class="k"><span>Llegada de la unidad (mediana)</span><strong id="kp-llegada">—</strong><em><span id="kp-llegada10">—</span> en ≤10 min</em></div>
+    <div class="k"><span>Distancia estación–incidente (mediana)</span><strong id="kp-dist">—</strong><em><span id="kp-dist5">—</span> a más de 5 km</em></div>
+  </section>
+
+  <div class="v" id="v-panorama">
+    <section class="card" id="mapa">
+      <div class="card-head">
+        <div><h2>Dónde ocurren</h2><p class="note">Mapa interactivo: elige el mapa base y las capas, haz clic en una colonia o una estación, y activa «solo lo visible» para que todo el tablero se limite al área que estás viendo.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="m-todo" type="button">Ver toda la ciudad</button><button class="btn" id="m-panel" type="button">Capas</button></div>
+      </div>
+      <div class="mapwrap">
+        <div id="map" role="application" aria-label="Mapa de servicios"></div>
+        <aside class="panel" id="panel" aria-label="Capas del mapa">
+          <h3>Mapa base</h3>
+          <label><input type="radio" name="base" value="claro" checked> Claro (limpio)</label>
+          <label><input type="radio" name="base" value="calles"> Calles</label>
+          <label><input type="radio" name="base" value="satelite"> Satélite</label>
+          <label><input type="radio" name="base" value="topo"> Relieve</label>
+          <label><input type="radio" name="base" value="nada"> Sin mapa base</label>
+          <h3>Incidentes</h3>
+          <label><input type="checkbox" data-capa="calor" checked> Mapa de calor</label>
+          <label><input type="checkbox" data-capa="puntos"> Puntos</label>
+          <label><input type="checkbox" data-capa="coropleta"> Colonias por frecuencia</label>
+          <h3>Bomberos</h3>
+          <label><input type="checkbox" data-capa="est" checked> Estaciones</label>
+          <label><input type="checkbox" data-capa="zonas"> Zona de cada estación</label>
+          <h3>Ciudad</h3>
+          <label><input type="checkbox" data-capa="col"> Límites de colonias</label>
+          <label><input type="checkbox" data-capa="prin"> Bulevares y vías rápidas</label>
+          <label><input type="checkbox" data-capa="av"> Avenidas</label>
+          <h3>Ajustes del calor</h3>
+          <label>Radio <input type="range" id="calor-radio" min="6" max="40" value="16"></label>
+          <label>Intensidad <input type="range" id="calor-int" min="2" max="14" value="6"></label>
+          <h3>Filtro</h3>
+          <label><input type="checkbox" id="m-vis"> Solo lo visible en el mapa</label>
+        </aside>
+      </div>
+      <div class="legend"><span>Menos frecuente</span><span class="ramp"></span><span>Más frecuente</span><span class="note">La zona de cada estación es el área más cercana a ella en línea recta, no su jurisdicción oficial.</span></div>
+    </section>
+
+    <section class="card" id="evolucion">
+      <div class="card-head">
+        <div><h2>Evolución</h2><p class="note">La guardia va de 9:00 a 9:00 y se divide en cuatro bloques de 6 horas. Último dato: <span id="k-ultimo">—</span>.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Escala"><button class="btn" data-escala="guardia">Guardia (6 h)</button><button class="btn" data-escala="semana">Semana</button><button class="btn" data-escala="mes">Mes</button><button class="btn" data-escala="trimestre">Trimestre</button></div>
+          <div class="seg" role="group" aria-label="Medida"><button class="btn" data-medida="total">Total</button><button class="btn" data-medida="promedio">Por guardia</button></div>
+        </div>
+      </div>
+      <div class="chart" id="c-evo"></div>
+      <div class="legend" id="lg-evo"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card"><div><h2>Patrón semanal</h2><p class="note">Promedio de servicios por bloque según el día en que empieza la guardia.</p></div><div class="chart" id="c-patron"></div></section>
+      <section class="card"><div><h2>Categorías y tipos de incidente</h2><p class="note">Clic en una categoría para ver sus clases originales del Excel, y en una clase para filtrar.</p></div><div class="rank-head"><span>Categoría o clase</span><span>Servicios</span><span>%</span></div><div class="rank" id="r-tipos"></div></section>
+      <section class="card"><div><h2>Estaciones</h2><p class="note">Clic en una estación para filtrar todo el tablero.</p></div><div class="rank-head"><span>Estación</span><span>Servicios</span><span>Por guardia</span></div><div class="rank" id="r-est"></div></section>
+    </div>
+  </div>
+
+  <div class="v" id="v-estacion" hidden>
+    <section class="card"><div><h2>Elige una estación</h2><p class="note">Los filtros de arriba también aplican a esta vista.</p></div><div class="chips" id="e-chips"></div></section>
+    <section class="card ficha" id="e-ficha"></section>
+    <div class="grid">
+      <section class="card"><div><h2>Tipo de servicio más frecuente</h2><p class="note">Clases originales del Excel. Clic para filtrar.</p></div><div class="rank-head"><span>Clase</span><span>Servicios</span><span>%</span></div><div class="rank" id="e-tipos"></div></section>
+      <section class="card"><div><h2>Colonias más frecuentes</h2><p class="note">Colonia registrada en el Excel, con los dos tipos de servicio más comunes en ella.</p></div><div class="rank" id="e-colonias"></div></section>
+    </div>
+    <div class="grid">
+      <section class="card"><div><h2>Días de la semana</h2><p class="note">Día del calendario en que ocurrió el servicio. Fin de semana = sábado y domingo.</p></div><div class="chart" id="e-dias"></div></section>
+      <section class="card"><div><h2>Tipo de servicio por día</h2><p class="note">Servicios por categoría y día de la semana.</p></div><div class="chart" id="e-catdia"></div></section>
+    </div>
+    <section class="card" id="e-textos-card">
+      <div class="card-head">
+        <div><h2>Texto libre de los reportes</h2><p class="note">Lo más reciente primero. Se quitaron nombres, placas, teléfonos, edades y números de domicilio con una revisión automática. No se incluyen emergencias médicas ni rescates.</p></div>
+        <input type="search" id="f-q" placeholder="Buscar en el texto, la clase o la colonia" aria-label="Buscar en el texto libre">
+      </div>
+      <div id="e-textos"></div>
+    </section>
+  </div>
+
+  <details class="foot">
+    <summary>Cómo se calcula</summary>
+    <dl>
+      <dt>Guardia</dt><dd>De 9:00 a 9:00. Un servicio antes de las 9:00 cuenta en la guardia del día anterior.</dd>
+      <dt>Bloques</dt><dd>09–15 h, 15–21 h, 21–03 h y 03–09 h, según la hora del servicio.</dd>
+      <dt>Categorías</dt><dd>Agrupan las 118 clases originales del Excel, que quedan como subcategorías. Siguen los fenómenos perturbadores de la Ley General de Protección Civil (art. 2) y las series de tipo de incidente NFIRS de la U.S. Fire Administration. El catálogo completo está en data/catalogo.csv.</dd>
+      <dt>Llegada de la unidad</dt><dd>Minutos de la salida al arribo según la hoja Unidades; no incluye el tiempo entre la llamada y la salida. Solo cerca del 40 % de los servicios tiene unidad registrada y se descartan tiempos negativos o de más de 90 min. El turno de cada unidad se infiere del turno dominante de ese día de guardia.</dd>
+      <dt>Distancia</dt><dd>En línea recta de la estación al incidente, solo con ubicación de precisión alta o media.</dd>
+      <dt>Mapa</dt><dd>Solo servicios con coordenadas, redondeadas a unos 100 m. Los domicilios, propietarios y encargados no se incluyen. Colonias y calles: INEGI.</dd>
+      <dt>Estaciones</dt><dd>La Estación 1 opera desde la Central. La 9 y la 16 tienen ubicación aproximada.</dd>
+    </dl>
+  </details>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
