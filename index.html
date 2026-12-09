@@ -6,14 +6,17 @@
 <title>Servicios de Bomberos Tijuana 2026</title>
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><div class="in">
+<div class="frame"><div class="wrap">
+  <header class="top">
     <h1>Servicios de Bomberos Tijuana 2026</h1>
     <p><b id="k-total">—</b> servicios en las guardias del <b id="k-desde">—</b> al <b id="k-hasta">—</b>. El bloque más activo es el de <b id="k-pico">—</b> (<b id="k-picopct">—</b> de los servicios).</p>
-  </div></header>
+  </header>
 
   <nav class="tabs" role="tablist" aria-label="Vistas">
     <button class="tab" role="tab" data-vista="panorama">Panorama</button>
@@ -31,7 +34,7 @@
   </section>
 
   <section class="kpis" aria-label="Resumen">
-    <div class="k"><span>Servicios</span><strong id="kp-total">—</strong><em><span id="kp-prom">—</span> por guardia de 24 h</em></div>
+    <div class="k k-main"><span>Servicios</span><strong id="kp-total">—</strong><em><span id="kp-prom">—</span> por guardia de 24 h</em></div>
     <div class="k"><span>Personas lesionadas</span><strong id="kp-les">—</strong><em>en <span id="kp-lesserv">—</span> servicios</em></div>
     <div class="k"><span>Defunciones</span><strong id="kp-def">—</strong><em>en <span id="kp-defserv">—</span> servicios</em></div>
     <div class="k"><span>Llegada de la unidad (mediana)</span><strong id="kp-llegada">—</strong><em><span id="kp-llegada10">—</span> en ≤10 min</em></div>
@@ -39,7 +42,7 @@
   </section>
 
   <div class="v" id="v-panorama">
-    <section class="card" id="mapa">
+    <section class="card lead" id="mapa">
       <div class="card-head">
         <div><h2>Dónde ocurren</h2><p class="note">Mapa interactivo: elige el mapa base y las capas, haz clic en una colonia o una estación, y activa «solo lo visible» para que todo el tablero se limite al área que estás viendo.</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="m-todo" type="button">Ver toda la ciudad</button><button class="btn" id="m-panel" type="button">Capas</button></div>
@@ -125,10 +128,10 @@
       <dt>Estaciones</dt><dd>La Estación 1 opera desde la Central. La 9 y la 16 tienen ubicación aproximada.</dd>
     </dl>
   </details>
-</div>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
