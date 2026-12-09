@@ -7,8 +7,9 @@ const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábad
 const DIAS_C = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const ORD_D = [1,2,3,4,5,6,0];
 const BLOQUES = [{k:'B1',l:'09–15 h'},{k:'B2',l:'15–21 h'},{k:'B3',l:'21–03 h'},{k:'B4',l:'03–09 h'}];
-const FUEGO = ['#f2a900','#e8590c','#c8102e','#7a1224'];
-const CATCOL = ['#c8102e','#e8590c','#f2a900','#2f6f9f','#5b8c5a','#8a5a9e','#8c6d4f','#d96c8a','#6f7a86'];
+const FUEGO = ['#E9B4BB','#C9606F','#A8283A','#4A1620'];
+const CATCOL = ['#A8283A'];
+const RAMP = d3.interpolateRgbBasis(['#FBEFF0','#E9B4BB','#C9606F','#A8283A','#4A1620']);
 const fmt = d3.format(','), fmt1 = d3.format(',.1f'), pct = d3.format('.1%');
 const mayus = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const capsClase = (s) => mayus(s.toLowerCase());
@@ -17,7 +18,7 @@ const dia = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return d.getUTCDa
 const diaLargo = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return DIAS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MES3[d.getUTCMonth()]; };
 const nomEst = (s) => !s ? 'Todas las estaciones' : s === 'CENTRAL' ? 'Central' : 'Estación ' + s.replace(/\D/g, '');
 const numEst = (s) => s === 'CENTRAL' ? 0 : Number(s.replace(/\D/g, '')) || 99;
-const ramp = (t) => d3.interpolateRgb('#ffffff', d3.interpolateYlOrRd(0.2 + 0.8 * t))(Math.min(1, 0.12 + 0.88 * t));
+const ramp = (t) => RAMP(Math.min(1, 0.06 + 0.94 * t));
 const top = (rows, f) => d3.rollups(rows, (v) => v.length, f).sort((a, b) => b[1] - a[1]);
 const esFin = (r) => r.dow === 0 || r.dow === 6;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -174,7 +175,7 @@ function renderEvo(rows) {
     const max = d3.max(todos, (d) => d3.max(BLOQUES, (b) => (c.get(d) || new Map()).get(b.k) || 0)) || 1, cells = [];
     for (const d of todos) for (const b of BLOQUES) cells.push({ d, b, n: (c.get(d) || new Map()).get(b.k) || 0, on: gs.has(d) });
     svg.append('g').selectAll('rect').data(cells).join('rect').attr('x', (q) => x(q.d)).attr('y', (q) => y(q.b.k)).attr('width', Math.max(0.6, x.bandwidth())).attr('height', y.bandwidth())
-      .attr('fill', (q) => q.on ? ramp(q.n / max) : '#f4ece5')
+      .attr('fill', (q) => q.on ? ramp(q.n / max) : '#F5F6F8')
       .on('mousemove', (ev, q) => showTip(ev, 'Guardia del ' + diaLargo(q.d) + ' · ' + q.b.l, [q.on ? fmt(q.n) + ' servicios' : 'Sin guardia de este turno'])).on('mouseleave', hideTip);
     svg.append('g').selectAll('text').data(BLOQUES).join('text').attr('x', m.l - 8).attr('y', (b) => y(b.k) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((b) => b.l);
     let last = -1e9; const ticks = todos.filter((d, i) => (i === 0 || d.slice(8) === '01') && (x(d) - last >= 34 ? (last = x(d), true) : false));
@@ -187,7 +188,7 @@ function renderEvo(rows) {
   const series = d3.stack().keys(BLOQUES.map((b) => b.k))(data), h = 260, m = { l: 44, r: 8, t: 10, b: 26 };
   svg.attr('viewBox', `0 0 ${w} ${h}`).attr('height', h);
   const x = d3.scaleBand(keys, [m.l, w - m.r]).padding(keys.length > 30 ? 0.15 : 0.3), y = d3.scaleLinear([0, d3.max(data, (d) => d.total) || 1], [h - m.b, m.t]).nice(), fy = prom ? fmt1 : fmt;
-  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(prom ? d3.format(',.0f') : d3.format('~s'))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke', '#eee3da')).call((g) => g.selectAll('text').attr('fill', '#6f5f5a'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(prom ? d3.format(',.0f') : d3.format('~s'))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke', '#EEF0F3')).call((g) => g.selectAll('text').attr('fill', '#8A909C'));
   const bw = Math.min(32, x.bandwidth()), off = (x.bandwidth() - bw) / 2;
   svg.append('g').selectAll('g').data(series).join('g').attr('fill', (s, i) => FUEGO[i]).selectAll('rect').data((s) => s.map((d) => ({ d, key: s.key }))).join('rect')
     .attr('x', (q) => x(q.d.data.k) + off).attr('width', bw).attr('y', (q) => y(q.d[1])).attr('height', (q) => Math.max(0, y(q.d[0]) - y(q.d[1])));
@@ -207,7 +208,7 @@ function renderPatron(rows) {
   const x = d3.scaleBand(BLOQUES.map((b) => b.k), [m.l, w - m.r]).paddingInner(0.06), y = d3.scaleBand(ORD_D, [m.t, m.t + rh * 7]).paddingInner(0.08), max = d3.max(cells, (q) => q.v) || 1;
   const g = svg.append('g').selectAll('g').data(cells).join('g').on('mousemove', (ev, q) => showTip(ev, 'Guardias que empiezan en ' + DIAS[q.d] + ' · ' + q.b.l, [fmt1(q.v) + ' servicios por guardia', fmt(q.n) + ' servicios en ' + fmt(q.g) + ' guardias'])).on('mouseleave', hideTip);
   g.append('rect').attr('x', (q) => x(q.b.k)).attr('y', (q) => y(q.d)).attr('width', x.bandwidth()).attr('height', y.bandwidth()).attr('rx', 3).attr('fill', (q) => ramp(q.v / max));
-  g.append('text').attr('x', (q) => x(q.b.k) + x.bandwidth() / 2).attr('y', (q) => y(q.d) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', (q) => q.v / max > 0.6 ? '#3a0d00' : '#2a1a17').text((q) => fmt1(q.v));
+  g.append('text').attr('x', (q) => x(q.b.k) + x.bandwidth() / 2).attr('y', (q) => y(q.d) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', (q) => q.v / max > 0.6 ? '#fff' : '#15181F').text((q) => fmt1(q.v));
   svg.append('g').selectAll('text').data(ORD_D).join('text').attr('x', m.l - 8).attr('y', (d) => y(d) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => mayus(DIAS[d]));
   svg.append('g').selectAll('text').data(BLOQUES).join('text').attr('x', (b) => x(b.k) + x.bandwidth() / 2).attr('y', 14).attr('text-anchor', 'middle').text((b) => b.l);
 }
@@ -222,11 +223,11 @@ function renderTipos() {
   }
   const back = el('button', 'row back', '← Todas las categorías · ' + S.categoria); back.type = 'button'; back.addEventListener('click', () => set({ categoria: '', clase: '' })); box.appendChild(back);
   const c = top(rows, (r) => r.clase), max = c.length ? c[0][1] : 1;
-  for (const [k, n] of c) fila(box, { name: k, n: fmt(n), sub: pct(n / rows.length), frac: n / max, on: S.clase === k, color: S.clase === k ? '#c8102e' : '#b9a79e', onClick: () => set({ clase: S.clase === k ? '' : k }) });
+  for (const [k, n] of c) fila(box, { name: k, n: fmt(n), sub: pct(n / rows.length), frac: n / max, on: S.clase === k, color: S.clase === k ? '#A8283A' : '#C9CDD5', onClick: () => set({ clase: S.clase === k ? '' : k }) });
 }
 function renderEstRank() {
   const box = $('r-est'); box.replaceChildren(); const rows = filtrar(['estacion']), gs = guardias(), c = top(rows, (r) => r.estacion), max = c.length ? c[0][1] : 1;
-  for (const [k, n] of c) fila(box, { name: nomEst(k), n: fmt(n), sub: gs.size ? fmt1(n / gs.size) : '—', frac: n / max, on: S.estacion === k, color: S.estacion === k ? '#c8102e' : '#b9a79e', onClick: () => set({ estacion: S.estacion === k ? '' : k }) });
+  for (const [k, n] of c) fila(box, { name: nomEst(k), n: fmt(n), sub: gs.size ? fmt1(n / gs.size) : '—', frac: n / max, on: S.estacion === k, color: S.estacion === k ? '#A8283A' : '#C9CDD5', onClick: () => set({ estacion: S.estacion === k ? '' : k }) });
 }
 
 // ---------- vista por estación
@@ -260,7 +261,7 @@ function renderEstacion(rows) {
   // colonias
   const bc = $('e-colonias'); bc.replaceChildren(); const lista = [...d3.group(rows, (r) => r.colonia)].sort((a, b) => b[1].length - a[1].length).slice(0, 12), mc = lista.length ? lista[0][1].length : 1;
   for (const [kk, v] of lista) { const d = el('div', 'col'), l1 = el('div', 'l1'); l1.append(el('span', null, kk), el('span', null, fmt(v.length)));
-    const l2 = el('div', 'l2', top(v, (r) => r.clase).slice(0, 2).map(([c, n]) => capsClase(c) + ' (' + fmt(n) + ')').join(' · ')), bar = el('div', 'bar'), i = el('i'); i.style.width = (v.length / mc * 100) + '%'; i.style.background = '#c8102e'; bar.appendChild(i); d.append(l1, l2, bar); bc.appendChild(d); }
+    const l2 = el('div', 'l2', top(v, (r) => r.clase).slice(0, 2).map(([c, n]) => capsClase(c) + ' (' + fmt(n) + ')').join(' · ')), bar = el('div', 'bar'), i = el('i'); i.style.width = (v.length / mc * 100) + '%'; i.style.background = '#A8283A'; bar.appendChild(i); d.append(l1, l2, bar); bc.appendChild(d); }
   if (!lista.length) bc.textContent = 'Sin servicios con estos filtros.';
   renderDias(rows); renderCatDia(); renderTextos();
 }
@@ -268,13 +269,13 @@ function renderDias(rows) {
   const box = $('e-dias'); box.replaceChildren(); const c = d3.rollup(rows, (v) => v.length, (r) => r.dow), w = Math.max(280, box.clientWidth), h = 190, m = { l: 8, r: 8, t: 20, b: 24 };
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h), x = d3.scaleBand(ORD_D, [m.l, w - m.r]).padding(0.25), max = d3.max(ORD_D, (d) => c.get(d) || 0) || 1, y = d3.scaleLinear([0, max], [h - m.b, m.t]);
   const bars = ORD_D.map((d) => ({ d, n: c.get(d) || 0 }));
-  svg.append('g').selectAll('rect').data(bars).join('rect').attr('x', (q) => x(q.d)).attr('width', x.bandwidth()).attr('y', (q) => y(q.n)).attr('height', (q) => y(0) - y(q.n)).attr('rx', 2).attr('fill', (q) => q.d === 0 || q.d === 6 ? '#c8102e' : '#f2a900')
+  svg.append('g').selectAll('rect').data(bars).join('rect').attr('x', (q) => x(q.d)).attr('width', x.bandwidth()).attr('y', (q) => y(q.n)).attr('height', (q) => y(0) - y(q.n)).attr('rx', 2).attr('fill', (q) => q.d === 0 || q.d === 6 ? '#A8283A' : '#E9B4BB')
     .on('mousemove', (ev, q) => showTip(ev, mayus(DIAS[q.d]), [fmt(q.n) + ' servicios' + (rows.length ? ' (' + pct(q.n / rows.length) + ')' : '')])).on('mouseleave', hideTip);
   svg.append('g').selectAll('text').data(bars).join('text').attr('x', (q) => x(q.d) + x.bandwidth() / 2).attr('y', (q) => y(q.n) - 5).attr('text-anchor', 'middle').text((q) => fmt(q.n));
   svg.append('g').selectAll('text').data(bars).join('text').attr('x', (q) => x(q.d) + x.bandwidth() / 2).attr('y', h - 8).attr('text-anchor', 'middle').text((q) => DIAS_C[q.d]);
   if (rows.length) { const fin = rows.filter(esFin), sem = rows.filter((r) => !esFin(r)), tf = top(fin, (r) => r.clase)[0], ts = top(sem, (r) => r.clase)[0];
     box.appendChild(el('p', 'note', 'Fin de semana: ' + pct(fin.length / rows.length) + ' de los servicios (' + pct(finEsperado()) + ' si se repartieran parejo por día). ' + (ts ? 'Entre semana predomina ' + capsClase(ts[0]) + '. ' : '') + (tf ? 'En fin de semana, ' + capsClase(tf[0]) + '.' : ''))); }
-  const lg = el('div', 'legend'); lg.innerHTML = '<span><i style="background:#f2a900"></i>Entre semana</span><span><i style="background:#c8102e"></i>Fin de semana</span>'; box.appendChild(lg);
+  const lg = el('div', 'legend'); lg.innerHTML = '<span><i style="background:#E9B4BB"></i>Entre semana</span><span><i style="background:#A8283A"></i>Fin de semana</span>'; box.appendChild(lg);
 }
 function renderCatDia() {
   const box = $('e-catdia'); box.replaceChildren(); const rows = filtrar(['categoria', 'clase']), c = d3.rollup(rows, (v) => v.length, (r) => r.categoria, (r) => r.dow), cells = [];
@@ -283,7 +284,7 @@ function renderCatDia() {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h), x = d3.scaleBand(ORD_D, [m.l, w - m.r]).paddingInner(0.06), y = d3.scaleBand(CATS, [m.t, m.t + rh * CATS.length]).paddingInner(0.08), max = d3.max(cells, (q) => q.n) || 1;
   const g = svg.append('g').selectAll('g').data(cells).join('g').on('mousemove', (ev, q) => showTip(ev, q.k + ' · ' + mayus(DIAS[q.d]), [fmt(q.n) + ' servicios'])).on('mouseleave', hideTip);
   g.append('rect').attr('x', (q) => x(q.d)).attr('y', (q) => y(q.k)).attr('width', x.bandwidth()).attr('height', y.bandwidth()).attr('rx', 3).attr('fill', (q) => ramp(q.n / max));
-  g.append('text').attr('x', (q) => x(q.d) + x.bandwidth() / 2).attr('y', (q) => y(q.k) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', (q) => q.n / max > 0.6 ? '#3a0d00' : '#2a1a17').text((q) => q.n ? fmt(q.n) : '');
+  g.append('text').attr('x', (q) => x(q.d) + x.bandwidth() / 2).attr('y', (q) => y(q.k) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', (q) => q.n / max > 0.6 ? '#fff' : '#15181F').text((q) => q.n ? fmt(q.n) : '');
   svg.append('g').selectAll('text').data(CATS).join('text').attr('x', m.l - 8).attr('y', (k) => y(k) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((k) => k.length > 30 ? k.slice(0, 29) + '…' : k);
   svg.append('g').selectAll('text').data(ORD_D).join('text').attr('x', (d) => x(d) + x.bandwidth() / 2).attr('y', 14).attr('text-anchor', 'middle').text((d) => DIAS_C[d]);
 }
@@ -311,7 +312,7 @@ const BASES = {
   nada: L.layerGroup(),
 };
 let baseAct = null;
-function ponerBase(k) { if (baseAct) map.removeLayer(baseAct); baseAct = BASES[k]; baseAct.addTo(map); if (baseAct.bringToBack) baseAct.bringToBack(); S.base = k; $('map').style.background = k === 'nada' ? '#fbf7f2' : '#e9e4de'; }
+function ponerBase(k) { if (baseAct) map.removeLayer(baseAct); baseAct = BASES[k]; baseAct.addTo(map); if (baseAct.bringToBack) baseAct.bringToBack(); S.base = k; $('map').style.background = k === 'nada' ? '#F5F6F8' : '#ECEEF2'; }
 L.control.scale({ metric: true, imperial: false }).addTo(map);
 const capasMapa = {}; // calor, puntos, col, zonas, calles, est
 let heat = null, colLayer = null, zonaLayers = null, ptsLayer = null, estMarkers = null;
@@ -329,9 +330,9 @@ function crearEstaciones() {
     estMarkers.addLayer(m); });
 }
 function crearColonias() {
-  colLayer = L.geoJSON(colonias, { pane: 'pcol', renderer: L.canvas({ pane: 'pcol' }), style: () => ({ weight: 0.5, color: '#8a6f66', fillOpacity: 0 }),
+  colLayer = L.geoJSON(colonias, { pane: 'pcol', renderer: L.canvas({ pane: 'pcol' }), style: () => ({ weight: 0.5, color: '#8A909C', fillOpacity: 0 }),
     onEachFeature: (f, l) => { const i = feats.indexOf(f);
-      l.on('mouseover', () => { l.setStyle({ weight: 2, color: '#c8102e' }); l.bringToFront && 0; }); l.on('mouseout', () => estilarColonias());
+      l.on('mouseover', () => { l.setStyle({ weight: 2, color: '#A8283A' }); l.bringToFront && 0; }); l.on('mouseout', () => estilarColonias());
       l.on('click', (e) => { const rows = filtrar().filter((r) => r.ci === i); const box = el('div'); box.append(el('b', null, f.properties.n), el('br'), document.createTextNode(asignado ? fmt(rows.length) + ' servicios con los filtros elegidos' : 'Calculando…'));
         if (rows.length) { box.append(el('br')); top(rows, (r) => r.clase).slice(0, 3).forEach(([c, n]) => box.append(document.createTextNode(capsClase(c) + ' (' + n + ')'), el('br'))); const es2 = top(rows, (r) => r.estacion)[0]; box.append(document.createTextNode('Atiende más: ' + nomEst(es2[0]))); }
         L.popup().setLatLng(e.latlng).setContent(box).openOn(map); });
@@ -341,18 +342,18 @@ let cntCol = [];
 function estilarColonias() {
   if (!colLayer) return; const rows = filtrar(); cntCol = new Array(feats.length).fill(0); for (const r of rows) if (r.ci >= 0) cntCol[r.ci]++; const mx = d3.max(cntCol) || 1, coro = capaOn('coropleta'), borde = capaOn('col');
   colLayer.eachLayer((l) => { const i = feats.indexOf(l.feature), n = cntCol[i], t = Math.sqrt(n / mx);
-    l.setStyle({ weight: borde ? 0.9 : 0.3, color: borde ? '#7a5c52' : '#b9a79e', opacity: borde || coro ? 0.8 : 0, fillColor: coro && n ? d3.interpolateYlOrRd(0.12 + 0.88 * t) : '#fff', fillOpacity: coro && n ? 0.3 + 0.5 * t : 0 }); });
+    l.setStyle({ weight: borde ? 0.9 : 0.3, color: borde ? '#6B7280' : '#C9CDD5', opacity: borde || coro ? 0.8 : 0, fillColor: coro && n ? RAMP(0.1 + 0.9 * t) : '#fff', fillOpacity: coro && n ? 0.3 + 0.5 * t : 0 }); });
 }
 function crearZonas() {
   const b = bounds0.pad(0.15), del = d3.Delaunay.from(EST, (d) => d.lon, (d) => d.lat), vor = del.voronoi([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
   zonaLayers = L.layerGroup(); EST.forEach((e, i) => { const poly = vor.cellPolygon(i); if (!poly) return;
-    const l = L.polygon(poly.map((p) => [p[1], p[0]]), { pane: 'pzonas', color: '#7a1224', weight: 1.2, dashArray: '5 4', fillColor: '#c8102e', fillOpacity: 0.03 }); l._i = i; l._e = e; l.bindTooltip('', { sticky: true }); zonaLayers.addLayer(l); });
+    const l = L.polygon(poly.map((p) => [p[1], p[0]]), { pane: 'pzonas', color: '#4A1620', weight: 1.2, dashArray: '5 4', fillColor: '#A8283A', fillOpacity: 0.03 }); l._i = i; l._e = e; l.bindTooltip('', { sticky: true }); zonaLayers.addLayer(l); });
 }
 function actualizarMapa() {
   const rows = filtrar(), conXY = rows.filter((r) => r.lat != null);
   // calor
   if (capaOn('calor')) {
-    if (!heat) heat = L.heatLayer([], { radius: S.heatR, blur: S.heatR * 0.8, minOpacity: 0.22, gradient: { 0.2: '#ffffb2', 0.4: '#fecc5c', 0.6: '#fd8d3c', 0.8: '#f03b20', 1: '#bd0026' } });
+    if (!heat) heat = L.heatLayer([], { radius: S.heatR, blur: S.heatR * 0.8, minOpacity: 0.22, gradient: { 0.2: '#F3C9CE', 0.45: '#D98591', 0.7: '#A8283A', 1: '#4A1620' } });
     if (!map.hasLayer(heat)) heat.addTo(map);
     const z = map.getZoom(), cell = S.heatR * 1.2, cnt = new Map();
     const pts = conXY.map((r) => { const p = map.project([r.lat, r.lon], z), k = Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell); cnt.set(k, (cnt.get(k) || 0) + 1); return [r.lat, r.lon, 1]; });
@@ -376,7 +377,7 @@ function actualizarMapa() {
   if (capaOn('est')) { if (!estMarkers) crearEstaciones(); if (!map.hasLayer(estMarkers)) estMarkers.addTo(map); estMarkers.eachLayer((m) => { const e = m.getElement && m.getElement(); if (e) e.firstChild.classList.toggle('sel', S.estacion === m._e.estacion); }); } else if (estMarkers && map.hasLayer(estMarkers)) map.removeLayer(estMarkers);
   // calles
   for (const k of ['prin', 'av']) {
-    if (capaOn(k)) { if (!capasMapa[k]) { const arr = k === 'prin' ? calles.principal : calles.avenida, col = k === 'prin' ? '#7a1224' : '#b45309';
+    if (capaOn(k)) { if (!capasMapa[k]) { const arr = k === 'prin' ? calles.principal : calles.avenida, col = k === 'prin' ? '#4A1620' : '#8A909C';
         capasMapa[k] = L.layerGroup(arr.map((d) => L.polyline(d.l.map((ln) => ln.map((p) => [p[1], p[0]])), { pane: 'pcalles', renderer: L.canvas({ pane: 'pcalles' }), color: col, weight: k === 'prin' ? 3 : 1.4, opacity: 0.75 }).bindTooltip(d.n, { sticky: true }))); }
       if (!map.hasLayer(capasMapa[k])) capasMapa[k].addTo(map); } else if (capasMapa[k] && map.hasLayer(capasMapa[k])) map.removeLayer(capasMapa[k]);
   }
