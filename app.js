@@ -24,11 +24,11 @@ const esFin = (r) => r.dow === 0 || r.dow === 6;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
 // ---------- estado (se guarda en la URL para compartir una vista)
-const KEYS = ['turno','bloque','categoria','clase','estacion','mes','vista','escala','medida','q'];
-const S = { turno:'', bloque:'', categoria:'', clase:'', estacion:'', mes:'', vista:'panorama', escala:'guardia', medida:'total', q:'', ntxt:15, vis:false, bounds:null, base:'claro',
+const KEYS = ['turno','bloque','categoria','clase','estacion','mes','vista','escala','medida','q','cmpA','cmpB'];
+const S = { turno:'', bloque:'', categoria:'', clase:'', estacion:'', mes:'', vista:'oport', escala:'guardia', medida:'total', q:'', cmpA:'', cmpB:'', ntxt:15, vis:false, bounds:null, base:'claro',
   capas:{ calor:true, puntos:false, coropleta:false, est:true, zonas:false, col:false, prin:false, av:false }, heatR:16, heatI:6 };
 { const h = new URLSearchParams(location.hash.slice(1)); for (const k of KEYS) if (h.has(k)) S[k] = h.get(k); }
-const guardarHash = () => { const p = new URLSearchParams(); for (const k of KEYS) if (S[k] && !(k === 'vista' && S[k] === 'panorama') && !(k === 'escala' && S[k] === 'guardia') && !(k === 'medida' && S[k] === 'total')) p.set(k, S[k]); history.replaceState(null, '', '#' + p.toString()); };
+const guardarHash = () => { const p = new URLSearchParams(); for (const k of KEYS) if (S[k] && !(k === 'vista' && S[k] === 'oport') && !(k === 'escala' && S[k] === 'guardia') && !(k === 'medida' && S[k] === 'total')) p.set(k, S[k]); history.replaceState(null, '', '#' + p.toString()); };
 
 // ---------- datos
 $('v-panorama').insertAdjacentHTML('afterbegin', '');
@@ -128,7 +128,8 @@ function syncControles() {
   document.querySelectorAll('[data-escala]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.escala === S.escala)));
   document.querySelectorAll('[data-medida]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.medida === S.medida)));
   if (document.activeElement !== $('f-q')) $('f-q').value = S.q || '';
-  $('v-panorama').hidden = S.vista !== 'panorama'; $('v-estacion').hidden = S.vista !== 'estacion';
+  $('v-oport').hidden = S.vista !== 'oport'; $('v-panorama').hidden = S.vista !== 'panorama'; $('v-estacion').hidden = S.vista !== 'estacion';
+  document.querySelector('.kpis').hidden = S.vista === 'oport';
 }
 
 // ---------- encabezado y KPIs
@@ -398,14 +399,134 @@ map.on('moveend', () => { guardaBounds(); if (S.vis) { clearTimeout(visT); visT 
 map.on('zoomend', () => { if (capaOn('calor')) programarMapa(); });
 $('m-vis').addEventListener('change', (e) => { S.vis = e.target.checked; guardaBounds(); render(); });
 
+
+// ---------- oportunidades: pocas cifras, comparadas con la ciudad
+const COBERTURA = 'Apoyo a otras unidades', CAT_MED = 'Emergencias médicas y accidentes';
+function calc(rows, urows, gsz) {
+  const dist = rows.filter((r) => r.dist_km != null), ll = urows.map((u) => u.llegada_min).filter((v) => v != null);
+  return { n: rows.length, carga: gsz ? rows.length / gsz : null,
+    a10: ll.length >= 30 ? ll.filter((x) => x <= 10).length / ll.length : null,
+    lejos: dist.length >= 30 ? dist.filter((r) => r.dist_km > 5).length / dist.length : null,
+    apoyos: rows.length >= 30 ? rows.filter((r) => r.categoria === COBERTURA).length / rows.length : null,
+    les: rows.length ? d3.sum(rows, (r) => r.lesionados) / rows.length * 100 : null, nll: ll.length };
+}
+function evaluar(m, ciudad, cargaMedia) {
+  const f = [], c = [];
+  if (m.n >= 30) {
+    if (m.a10 != null && ciudad.a10 != null && m.a10 < ciudad.a10 - 0.10) c.push('Llegada lenta');
+    if (m.lejos != null && ciudad.lejos != null && m.lejos > ciudad.lejos + 0.08) c.push('Muchos servicios lejos');
+    if (m.apoyos != null && ciudad.apoyos != null && m.apoyos > ciudad.apoyos * 1.5 && m.apoyos > 0.05) c.push('Da muchos apoyos');
+    if (m.carga > 1.3 * cargaMedia) f.push('Carga alta');
+  }
+  return { cob: c, extra: f, flags: [...c, ...f] };
+}
+const nombreCorto = (e) => nomEst(e) + (e === 'ESTACION 9' || e === 'ESTACION 16' ? '*' : '');
+function datosOport() {
+  const rows = filtrar(['estacion', 'vis']), urows = filtrar(['estacion', 'vis'], U), gs = guardias(), gsz = gs.size;
+  const ciudad = calc(rows, urows, gsz), porEst = d3.group(rows, (r) => r.estacion), porU = d3.group(urows, (u) => u.estacion);
+  const ests = ESTNOM.filter((e) => porEst.has(e));
+  const cargaMedia = ests.length ? ciudad.carga / ests.length : 0;
+  const lista = ests.map((e) => { const m = calc(porEst.get(e), porU.get(e) || [], gsz), ev = evaluar(m, ciudad, cargaMedia); return { e, m, ...ev }; })
+    .sort((a, b) => b.cob.length - a.cob.length || b.extra.length - a.extra.length || b.m.carga - a.m.carga);
+  return { rows, urows, gsz, ciudad, lista, cargaMedia };
+}
+const pc0 = d3.format('.0%');
+function renderOport() {
+  const D = datosOport(); renderHallazgos(D); renderTabla(D); renderHoras(D); renderMeses(); renderComparar(D); renderColonias();
+}
+function renderHallazgos(D) {
+  const box = $('o-hallazgos'); box.replaceChildren(); const rows = D.rows;
+  if (!rows.length) { box.appendChild(el('p', 'note', 'No hay servicios con estos filtros.')); return; }
+  const add = (n, txt) => { const r = el('div', 'hall'); r.append(el('b', 'n', n), el('p', null, txt)); box.appendChild(r); };
+  const hs = d3.rollup(rows, (v) => v.length, (r) => Number(r.hora.slice(0, 2))), dia12 = d3.sum([...hs].filter(([h]) => h >= 9 && h < 21), (d) => d[1]), pico = d3.greatest([...hs], (d) => d[1]);
+  add(pc0(dia12 / rows.length), 'de los servicios ocurre entre las 9:00 y las 21:00 h. La hora más ocupada es la de las ' + pico[0] + ':00 (' + fmt(pico[1]) + ' servicios en el año). De noche hay menos servicios, pero los hay.');
+  const med = rows.filter((r) => r.categoria === CAT_MED), les = d3.sum(rows, (r) => r.lesionados), def = d3.sum(rows, (r) => r.defunciones);
+  if (!S.categoria && med.length && (les || def)) add(pc0(d3.sum(med, (r) => r.defunciones) / (def || 1)), 'de las defunciones y ' + pc0(d3.sum(med, (r) => r.lesionados) / (les || 1)) + ' de las personas lesionadas vienen de emergencias médicas y accidentes, que son ' + pc0(med.length / rows.length) + ' de los servicios. Es donde cada minuto pesa más.');
+  else { const t = top(rows, (r) => r.categoria)[0]; add(pc0(t[1] / rows.length), 'de los servicios son de «' + t[0] + '». Es el tipo que más trabajo da con estos filtros.'); }
+  const cob = D.lista.filter((x) => x.cob.length);
+  if (cob.length) add(String(cob.length), (cob.length === 1 ? 'estación muestra' : 'estaciones muestran') + ' señales de cobertura (llegada lenta, muchos servicios lejos o muchos apoyos): ' + cob.slice(0, 4).map((x) => nomEst(x.e)).join(', ') + (cob.length > 4 ? ' y otras' : '') + '. Ver la tabla de abajo.');
+  const cc = top(rows, (r) => r.colonia).filter((d) => d[0] !== 'Sin colonia'); let acc = 0, k = 0; for (const [, n] of cc) { acc += n; k++; if (acc >= rows.length / 2) break; }
+  add(cc.length ? pc0(k / cc.length) : '—', 'de las colonias (' + fmt(k) + ' de ' + fmt(cc.length) + ') reúnen la mitad de los servicios. Empezando por ' + cc[0][0] + ' (' + fmt(cc[0][1]) + ').');
+}
+function celda(v, fmtv, mal, extra) { const c = el('div', 'c' + (mal ? ' bad' : '') + (v == null ? ' nd' : '')); c.textContent = v == null ? '—' : fmtv(v); if (v == null) c.title = 'Menos de 30 registros: no alcanza para comparar'; if (extra) c.append(extra); return c; }
+function renderTabla(D) {
+  const box = $('o-tabla'); box.replaceChildren();
+  const H = [['Estación', ''], ['Servicios por guardia', 'Servicios entre el número de guardias de 24 h. Muestra cuánto trabajo recibe.'], ['Llegan en 10 min o menos', 'Parte de los servicios en que la unidad llegó en 10 minutos o menos desde que salió. Más alto es mejor.'], ['Lejos (más de 5 km)', 'Parte de los servicios a más de 5 km en línea recta de la estación. Más bajo es mejor.'], ['Apoyos a otras', 'Parte de los servicios que fueron apoyo a otra estación o corporación.'], ['Qué revisar', '']];
+  const hd = el('div', 'tr th'); H.forEach(([t, d]) => { const c = el('div', 'c', t); if (d) c.title = d; hd.appendChild(c); }); box.appendChild(hd);
+  const barra = (v, max) => { const b = el('span', 'bar'), i = el('i'); i.style.width = Math.min(100, v / max * 100) + '%'; i.style.background = '#C9CDD5'; b.appendChild(i); return b; };
+  const maxC = d3.max(D.lista, (x) => x.m.carga) || 1, ci = D.ciudad;
+  const fila1 = (nombre, m, ev, clic, ciudad) => {
+    const r = el(clic ? 'button' : 'div', 'tr' + (ciudad ? ' ciudad' : '') + (clic && S.estacion === clic ? ' on' : '')); if (clic) { r.type = 'button'; r.addEventListener('click', () => set({ estacion: clic, vista: 'estacion' })); }
+    const n = el('div', 'c nm'); if (ev && ev.cob.length) n.appendChild(el('i', 'dot')); n.appendChild(el('span', null, nombre)); r.appendChild(n);
+    r.appendChild(celda(m.carga, (v) => fmt1(v), ev && ev.extra.length, ciudad ? null : barra(m.carga, maxC)));
+    r.appendChild(celda(m.a10, pc0, ev && ev.cob.includes('Llegada lenta'))); r.appendChild(celda(m.lejos, pc0, ev && ev.cob.includes('Muchos servicios lejos'))); r.appendChild(celda(m.apoyos, pc0, ev && ev.cob.includes('Da muchos apoyos')));
+    r.appendChild(el('div', 'c fl', ciudad ? 'Promedio de referencia' : ev.flags.length ? ev.flags.join(' · ') : '—')); box.appendChild(r);
+  };
+  fila1('Toda la ciudad', ci, null, '', true); for (const x of D.lista) fila1(nombreCorto(x.e), x.m, x, x.e);
+  const cob = D.urows.length / (D.rows.length || 1);
+  $('o-tabla-nota').textContent = '«—» = menos de 30 registros. Solo ' + pc0(Math.min(1, cob)) + ' de los servicios tiene hora de llegada registrada, así que los tiempos son una muestra. * La ubicación de las estaciones 9 y 16 es aproximada y puede alterar «Lejos».';
+}
+function barrasSimple(box, datos, o) {
+  box.replaceChildren(); const w = Math.max(280, box.clientWidth), h = o.h || 220, m = { l: 8, r: 8, t: 24, b: 26 };
+  const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h), x = d3.scaleBand(datos.map((d) => d.k), [m.l, w - m.r]).padding(0.22), max = d3.max(datos, (d) => d.v) || 1, y = d3.scaleLinear([0, max], [h - m.b, m.t]);
+  svg.append('g').selectAll('rect').data(datos).join('rect').attr('x', (d) => x(d.k)).attr('width', x.bandwidth()).attr('y', (d) => y(d.v)).attr('height', (d) => y(0) - y(d.v)).attr('rx', 3).attr('fill', (d) => d.on ? '#A8283A' : '#E9B4BB')
+    .on('mousemove', (ev, d) => showTip(ev, d.tip[0], d.tip.slice(1))).on('mouseleave', hideTip);
+  svg.append('g').selectAll('text').data(datos.filter((d) => d.lab)).join('text').attr('x', (d) => x(d.k) + x.bandwidth() / 2).attr('y', (d) => y(d.v) - 6).attr('text-anchor', 'middle').text((d) => d.lab);
+  svg.append('g').selectAll('text').data(datos.filter((d) => d.eje)).join('text').attr('x', (d) => x(d.k) + x.bandwidth() / 2).attr('y', h - 8).attr('text-anchor', 'middle').text((d) => d.eje);
+}
+function renderHoras(D) {
+  const box = $('o-horas'), c = d3.rollup(D.rows, (v) => v.length, (r) => Number(r.hora.slice(0, 2))), orden = [...d3.range(9, 24), ...d3.range(0, 9)], n = D.rows.length || 1;
+  const t3 = new Set(orden.map((h) => [h, c.get(h) || 0]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((d) => d[0]));
+  barrasSimple(box, orden.map((hh, i) => ({ k: hh, v: c.get(hh) || 0, on: t3.has(hh), eje: i % 3 === 0 ? hh + ' h' : '', lab: t3.has(hh) ? fmt(c.get(hh)) : '', tip: [hh + ':00 a ' + hh + ':59', fmt(c.get(hh) || 0) + ' servicios (' + pct((c.get(hh) || 0) / n) + ')'] })), { h: 220 });
+  if (D.rows.length) { const b = BLOQUES.map((q) => [q, D.rows.filter((r) => r.bloque === q.k).length]); const mx = d3.greatest(b, (d) => d[1]), mn = d3.least(b, (d) => d[1]);
+    box.appendChild(el('p', 'note', 'Bloque más cargado: ' + mx[0].l + ' (' + pc0(mx[1] / n) + '). Bloque más tranquilo: ' + mn[0].l + ' (' + pc0(mn[1] / n) + '). El más cargado recibe ' + fmt1(mx[1] / Math.max(1, mn[1])) + ' veces los servicios del más tranquilo.')); }
+}
+function renderMeses() {
+  const box = $('o-meses'), rows = filtrar(['mes', 'vis']), c = d3.rollup(rows, (v) => v.length, (r) => r.mes);
+  const gm = d3.rollup(R.filter((r) => !S.turno || r.turno === S.turno), (v) => new Set(v.map((r) => r.guardia)).size, (r) => r.mes);
+  const ms = [...new Set(R.map((r) => r.mes))].filter((k) => (gm.get(k) || 0) >= 7).sort(), datos = ms.map((k) => { const v = (c.get(k) || 0) / Math.max(1, gm.get(k) || 1); return { k, v, on: k === S.mes, eje: MES3[Number(k.slice(5)) - 1], lab: fmt1(v), tip: [mayus(MESES[Number(k.slice(5)) - 1]), fmt1(v) + ' servicios por guardia', fmt(c.get(k) || 0) + ' en total'] }; });
+  barrasSimple(box, datos, { h: 220 });
+  const ult = datos[datos.length - 1], pen = datos[datos.length - 2], pri = datos[0], pk = d3.greatest(datos, (d) => d.v);
+  if (pen && ult && pen.v) { const cur = datos.length > 2 && ult.v < pen.v * 0.5 ? datos[datos.length - 2] : ult; const ant = datos[datos.indexOf(cur) - 1];
+    box.appendChild(el('p', 'note', 'Mes más ocupado: ' + mayus(MESES[Number(pk.k.slice(5)) - 1]) + ' (' + fmt1(pk.v) + ' por guardia). ' + (ant && ant.v ? mayus(MESES[Number(cur.k.slice(5)) - 1]) + ' contra ' + MESES[Number(ant.k.slice(5)) - 1] + ': ' + (cur.v >= ant.v ? '+' : '−') + pc0(Math.abs(cur.v / ant.v - 1)) + '. ' : '') + 'De ' + MESES[Number(pri.k.slice(5)) - 1] + ' al mes más alto: ' + (pk.v >= pri.v ? '+' : '−') + pc0(Math.abs(pk.v / pri.v - 1)) + '.')); }
+}
+function renderComparar(D) {
+  const box = $('o-cmp'); box.replaceChildren();
+  const ests = D.lista.map((x) => x.e), a = ests.includes(S.cmpA) ? S.cmpA : (ests[0] || ''), b = S.cmpB && ests.includes(S.cmpB) ? S.cmpB : '';
+  const sel = (id, val, ciudad) => { const s = document.createElement('select'); s.id = id; s.setAttribute('aria-label', id === 'c-a' ? 'Primera estación' : 'Segunda estación');
+    s.replaceChildren(...[...(ciudad ? [['', 'Toda la ciudad']] : []), ...ests.map((e) => [e, nomEst(e)])].map(([v, l]) => new Option(l, v))); s.value = val; return s; };
+  const sa = sel('c-a', a, false), sb = sel('c-b', b, true);
+  sa.addEventListener('change', () => set({ cmpA: sa.value })); sb.addEventListener('change', () => set({ cmpB: sb.value }));
+  const bar = el('div', 'cmp-sel'); bar.append(sa, el('span', 'vs', 'contra'), sb); box.appendChild(bar);
+  const sub = (e) => e ? [D.rows.filter((r) => r.estacion === e), D.urows.filter((u) => u.estacion === e)] : [D.rows, D.urows];
+  const dat = [a, b].map((e) => { const [r, u] = sub(e), m = calc(r, u, D.gsz), t = top(r, (x) => x.clase)[0], co = top(r.filter((x) => x.colonia !== 'Sin colonia'), (x) => x.colonia)[0]; return { m, t, co, n: r.length }; });
+  const mk = [['Servicios por guardia', (m) => m.carga, (v) => fmt1(v), 0], ['Llegan en 10 min o menos', (m) => m.a10, pc0, 1], ['Servicios lejos (más de 5 km)', (m) => m.lejos, pc0, -1], ['Apoyos a otras estaciones', (m) => m.apoyos, pc0, -1], ['Lesionados por cada 100 servicios', (m) => m.les, (v) => fmt1(v), 0]];
+  const t = el('div', 'cmp'); t.append(el('div', 'c h', ''), el('div', 'c h', a ? nomEst(a) : '—'), el('div', 'c h', b ? nomEst(b) : 'Toda la ciudad'));
+  for (const [nom, f, ff, dir] of mk) { const va = f(dat[0].m), vb = f(dat[1].m); const mejorA = dir && va != null && vb != null && va !== vb && (dir > 0 ? va > vb : va < vb), mejorB = dir && va != null && vb != null && va !== vb && !mejorA;
+    t.append(el('div', 'c l', nom), el('div', 'c v' + (mejorA ? ' best' : ''), va == null ? '—' : ff(va)), el('div', 'c v' + (mejorB ? ' best' : ''), vb == null ? '—' : ff(vb))); }
+  t.append(el('div', 'c l', 'Servicio más frecuente'), ...dat.map((d) => el('div', 'c v sm', d.t ? capsClase(d.t[0]) + ' (' + fmt(d.t[1]) + ')' : '—')));
+  t.append(el('div', 'c l', 'Colonia con más servicios'), ...dat.map((d) => el('div', 'c v sm', d.co ? d.co[0] + ' (' + fmt(d.co[1]) + ')' : '—')));
+  box.appendChild(t);
+}
+function renderColonias() {
+  const box = $('o-col'); box.replaceChildren(); const rows = filtrar(['vis']).filter((r) => r.colonia !== 'Sin colonia'), g = d3.group(rows, (r) => r.colonia);
+  const lista = [...g].sort((a, b) => b[1].length - a[1].length).slice(0, 8), max = lista.length ? lista[0][1].length : 1;
+  const wrap = el('div', 'cols'); for (const [nom, v] of lista) {
+    const d = el('div', 'col'), l1 = el('div', 'l1'); l1.append(el('span', null, nom), el('span', null, fmt(v.length) + ' servicios'));
+    const t2 = top(v, (r) => r.clase).slice(0, 2).map(([c, n]) => capsClase(c) + ' (' + fmt(n) + ')').join(' · '), es = top(v, (r) => r.estacion)[0];
+    const l2 = el('div', 'l2', t2 + ' — la atiende sobre todo ' + nomEst(es[0]) + ' (' + pc0(es[1] / v.length) + ')'), bar = el('div', 'bar'), i = el('i'); i.style.width = (v.length / max * 100) + '%'; i.style.background = '#A8283A'; bar.appendChild(i); d.append(l1, l2, bar); wrap.appendChild(d); }
+  box.appendChild(wrap);
+}
+
 // ---------- render general
 function render(soloDatos) {
   syncControles();
   const rows = filtrar(); renderKpis(rows);
-  if (S.vista === 'panorama') { renderEvo(rows); renderPatron(rows); renderTipos(); renderEstRank(); setTimeout(() => map.invalidateSize(), 0); programarMapa(); }
+  if (S.vista === 'oport') { if (heat && map.hasLayer(heat)) map.removeLayer(heat); renderOport(); }
+  else if (S.vista === 'panorama') { renderEvo(rows); renderPatron(rows); renderTipos(); renderEstRank(); setTimeout(() => map.invalidateSize(), 0); programarMapa(); }
   else { if (heat && map.hasLayer(heat)) map.removeLayer(heat); renderEstacion(rows); }
 }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => render(), 200); });
-addEventListener('hashchange', () => { const h = new URLSearchParams(location.hash.slice(1)); for (const k of KEYS) S[k] = h.get(k) || (k === 'vista' ? 'panorama' : k === 'escala' ? 'guardia' : k === 'medida' ? 'total' : ''); render(); });
+addEventListener('hashchange', () => { const h = new URLSearchParams(location.hash.slice(1)); for (const k of KEYS) S[k] = h.get(k) || (k === 'vista' ? 'oport' : k === 'escala' ? 'guardia' : k === 'medida' ? 'total' : ''); render(); });
 render();
 })();

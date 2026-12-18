@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="frame"><div class="wrap">
@@ -19,6 +19,7 @@
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Vistas">
+    <button class="tab" role="tab" data-vista="oport">Oportunidades</button>
     <button class="tab" role="tab" data-vista="panorama">Panorama</button>
     <button class="tab" role="tab" data-vista="estacion">Por estación</button>
   </nav>
@@ -41,7 +42,18 @@
     <div class="k"><span>Distancia estación–incidente (mediana)</span><strong id="kp-dist">—</strong><em><span id="kp-dist5">—</span> a más de 5 km</em></div>
   </section>
 
-  <div class="v" id="v-panorama">
+  <div class="v" id="v-oport">
+    <section class="card" id="o-story"><div><h2>Lo que dicen los datos</h2><p class="note">Se actualiza con los filtros de arriba. Son hechos del año, no causas: sirven para saber dónde mirar primero.</p></div><div class="story" id="o-hallazgos"></div></section>
+    <section class="card"><div><h2>Estaciones frente a la ciudad</h2><p class="note">Cada estación contra el promedio de toda la ciudad. El punto rojo y el texto en rojo marcan lo que conviene revisar. Las primeras de la lista son las que más señales tienen. Clic en una estación para ver su ficha.</p></div><div class="tbl-wrap"><div class="tbl" id="o-tabla"></div></div><p class="note" id="o-tabla-nota"></p></section>
+    <div class="grid">
+      <section class="card"><div><h2>¿A qué hora se necesita más?</h2><p class="note">Servicios por hora del día, en el orden de la guardia (de 9:00 a 9:00). Las horas más oscuras son las 3 más ocupadas.</p></div><div class="chart" id="o-horas"></div></section>
+      <section class="card"><div><h2>Mes contra mes</h2><p class="note">Servicios por guardia de 24 h en cada mes, para que un mes más corto no engañe.</p></div><div class="chart" id="o-meses"></div></section>
+    </div>
+    <section class="card"><div><h2>Compara dos estaciones</h2><p class="note">En rojo queda lo mejor de las dos en llegada, cercanía y apoyos. Elige «Toda la ciudad» para comparar contra el promedio.</p></div><div id="o-cmp"></div></section>
+    <section class="card"><div><h2>Colonias con más servicios</h2><p class="note">Las que más piden ayuda, qué piden y qué estación suele atenderlas. Buenas candidatas para prevención y visitas.</p></div><div id="o-col"></div></section>
+  </div>
+
+  <div class="v" id="v-panorama" hidden>
     <section class="card lead" id="mapa">
       <div class="card-head">
         <div><h2>Dónde ocurren</h2><p class="note">Mapa interactivo: elige el mapa base y las capas, haz clic en una colonia o una estación, y activa «solo lo visible» para que todo el tablero se limite al área que estás viendo.</p></div>
@@ -132,6 +144,6 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
