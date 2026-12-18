@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="frame"><div class="wrap">
@@ -36,22 +36,22 @@
   </section>
 
   <section class="kpis" aria-label="Resumen">
-    <div class="k k-main"><span>Servicios</span><strong id="kp-total">—</strong><em><span id="kp-prom">—</span> por guardia de 24 h</em></div>
-    <div class="k"><span>Hora más ocupada</span><strong id="kp-hora">—</strong><em id="kp-horan">—</em></div>
-    <div class="k"><span>Tipo de servicio más frecuente</span><strong id="kp-tipo">—</strong><em id="kp-tipon">—</em></div>
-    <div class="k"><span>Estación con más servicios</span><strong id="kp-est">—</strong><em id="kp-estn">—</em></div>
-    <div class="k"><span>Distancia a la estación (mediana)</span><strong id="kp-dist">—</strong><em><span id="kp-dist5">—</span> a más de 5 km</em></div>
+    <div class="k k-main" title="Servicios registrados con los filtros actuales. La tasa divide entre el número de guardias de 24 h; CV es el coeficiente de variación (desviación estándar / media) de los servicios por guardia."><span>Servicios (n)</span><strong id="kp-total">—</strong><em><span id="kp-prom">—</span> servicios/guardia · CV <span id="kp-cv">—</span></em></div>
+    <div class="k" title="Servicios de 09–21 h entre servicios de 21–09 h. Mayor a 1 indica demanda concentrada en horas diurnas."><span>Razón diurno/nocturno</span><strong id="kp-razon">—</strong><em>09–21 h ÷ 21–09 h · hora pico <span id="kp-hora">—</span></em></div>
+    <div class="k" title="Porcentaje de colonias necesario para acumular el 50 % de los servicios (curva de Pareto). Menor valor = demanda más concentrada."><span>Concentración espacial</span><strong id="kp-conc">—</strong><em><span id="kp-concn">—</span> colonias acumulan el 50 % de los servicios</em></div>
+    <div class="k" title="Proporción de servicios de la categoría «Apoyo a otras unidades»."><span>Tasa de apoyo mutuo</span><strong id="kp-apoyo">—</strong><em><span id="kp-apoyon">—</span> servicios de apoyo</em></div>
+    <div class="k" title="Percentil 90 de la distancia en línea recta estación–incidente: el 10 % de los servicios queda más lejos."><span>Distancia estación–incidente, p90</span><strong id="kp-dist">—</strong><em>mediana <span id="kp-dmed">—</span> · <span id="kp-dist5">—</span> a más de 5 km</em></div>
   </section>
 
   <div class="v" id="v-oport">
-    <section class="card" id="o-story"><div><h2>Lo que dicen los datos</h2><p class="note">Se actualiza con los filtros de arriba. Son hechos del año, no causas: sirven para saber dónde mirar primero.</p></div><div class="story" id="o-hallazgos"></div></section>
-    <section class="card"><div><h2>Estaciones frente a la ciudad</h2><p class="note">Cada estación contra el promedio de toda la ciudad. El punto rojo y el texto en rojo marcan lo que conviene revisar. Las primeras de la lista son las que más señales tienen. Clic en una estación para ver su ficha. «Qué hacer» son sugerencias para empezar, no órdenes.</p></div><div class="tbl-wrap"><div class="tbl" id="o-tabla"></div></div><p class="note" id="o-tabla-nota"></p></section>
+    <section class="card" id="o-story"><div><h2>Lo que dicen los datos</h2><p class="note">Estadísticos descriptivos que se recalculan con los filtros. Describen asociaciones del periodo, no causas.</p></div><div class="story" id="o-hallazgos"></div></section>
+    <section class="card"><div><h2>Estaciones frente a la ciudad</h2><p class="note">Indicadores por estación frente a la referencia de la ciudad. Rojo = supera el umbral (ver nota al pie). Orden: más desviaciones primero. «Qué hacer» son hipótesis de trabajo a validar con la operación, no causas. Clic en una estación para abrir su ficha.</p></div><div class="tbl-wrap"><div class="tbl" id="o-tabla"></div></div><p class="note" id="o-tabla-nota"></p></section>
     <div class="grid">
-      <section class="card"><div><h2>¿A qué hora se necesita más?</h2><p class="note">Servicios por hora del día, en el orden de la guardia (de 9:00 a 9:00). Las horas más oscuras son las 3 más ocupadas.</p></div><div class="chart" id="o-horas"></div></section>
-      <section class="card"><div><h2>Mes contra mes</h2><p class="note">Servicios por guardia de 24 h en cada mes, para que un mes más corto no engañe.</p></div><div class="chart" id="o-meses"></div></section>
+      <section class="card"><div><h2>¿A qué hora se necesita más?</h2><p class="note">Distribución horaria de servicios, en el orden de la guardia (09:00 a 09:00). Oscuro = 3 horas con más servicios.</p></div><div class="chart" id="o-horas"></div></section>
+      <section class="card"><div><h2>Mes contra mes</h2><p class="note">Tasa mensual (servicios/guardia de 24 h): normaliza meses con distinto número de guardias.</p></div><div class="chart" id="o-meses"></div></section>
     </div>
-    <section class="card"><div><h2>Compara dos estaciones</h2><p class="note">En rojo queda lo mejor de las dos en llegada, cercanía y apoyos. Elige «Toda la ciudad» para comparar contra el promedio.</p></div><div id="o-cmp"></div></section>
-    <section class="card"><div><h2>Colonias con más servicios</h2><p class="note">Las que más piden ayuda, qué piden y qué estación suele atenderlas. Buenas candidatas para prevención y visitas.</p></div><div id="o-col"></div></section>
+    <section class="card"><div><h2>Compara dos estaciones</h2><p class="note">En rojo queda el mejor valor de los indicadores donde menos es mejor (cobertura, p90 y apoyo mutuo). Elige «Toda la ciudad» para comparar contra el promedio.</p></div><div id="o-cmp"></div></section>
+    <section class="card"><div><h2>Colonias con más servicios</h2><p class="note">Colonias con mayor frecuencia absoluta, clases dominantes y estación que concentra la atención (candidatas a prevención focalizada).</p></div><div id="o-col"></div></section>
   </div>
 
   <div class="v" id="v-panorama" hidden>
@@ -145,6 +145,6 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
