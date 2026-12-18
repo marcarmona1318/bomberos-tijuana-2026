@@ -140,12 +140,11 @@ function renderKpis(rows) {
   $('k-desde').textContent = ds.length ? dia(ds[0]) : '—'; $('k-hasta').textContent = ds.length ? dia(ds[ds.length - 1]) : '—';
   $('k-pico').textContent = rows.length ? pico.l : '—'; $('k-picopct').textContent = rows.length ? pct(pico.n / rows.length) : '—';
   $('kp-total').textContent = fmt(rows.length); $('kp-prom').textContent = gs.size ? fmt1(rows.length / gs.size) : '—';
-  $('kp-les').textContent = fmt(d3.sum(rows, (r) => r.lesionados)); $('kp-lesserv').textContent = fmt(rows.filter((r) => r.lesionados > 0).length);
-  $('kp-def').textContent = fmt(d3.sum(rows, (r) => r.defunciones)); $('kp-defserv').textContent = fmt(rows.filter((r) => r.defunciones > 0).length);
+  const hs = top(rows, (r) => Number(r.hora.slice(0, 2)))[0]; $('kp-hora').textContent = hs ? hs[0] + ':00 h' : '—'; $('kp-horan').textContent = hs ? fmt(hs[1]) + ' servicios (' + pct(hs[1] / rows.length) + ')' : '—';
+  const tp = S.categoria ? top(rows, (r) => r.clase)[0] : top(rows, (r) => r.categoria)[0]; $('kp-tipo').textContent = tp ? pct(tp[1] / rows.length) : '—'; $('kp-tipon').textContent = tp ? (S.categoria ? capsClase(tp[0]) : tp[0]) : '—';
+  const te = top(rows, (r) => r.estacion)[0]; $('kp-est').textContent = te ? nomEst(te[0]) : '—'; $('kp-estn').textContent = te ? fmt(te[1]) + ' servicios (' + pct(te[1] / rows.length) + ')' : '—';
   const d = rows.map((r) => r.dist_km).filter((v) => v != null);
   $('kp-dist').textContent = d.length ? d3.format('.1f')(d3.median(d)) + ' km' : '—'; $('kp-dist5').textContent = d.length ? pct(d.filter((x) => x > 5).length / d.length) : '—';
-  const l = filtrar([], U).map((r) => r.llegada_min).filter((v) => v != null);
-  $('kp-llegada').textContent = l.length ? d3.format('.0f')(d3.median(l)) + ' min' : '—'; $('kp-llegada10').textContent = l.length ? pct(l.filter((x) => x <= 10).length / l.length) : '—';
   const last = d3.max(R, (r) => r.fecha + ' ' + r.hora); $('k-ultimo').textContent = dia(last.slice(0, 10)) + ' a las ' + last.slice(11);
 }
 
@@ -301,7 +300,7 @@ function renderTextos() {
 // ---------- mapa
 const bounds0 = L.geoJSON(colonias).getBounds();
 const map = L.map('map', { preferCanvas: true, minZoom: 9, maxZoom: 18, zoomSnap: 0.5 }).fitBounds(bounds0);
-for (const [n, z] of [['pcol', 392], ['pzonas', 394], ['pcalles', 396], ['ppuntos', 450]]) map.createPane(n).style.zIndex = z;
+for (const [n, z] of [['pcol', 392], ['pzonas', 394], ['pcalles', 410], ['ppuntos', 450]]) map.createPane(n).style.zIndex = z;
 map.getPane('pcol').style.zIndex = 392; map.getPane('pzonas').style.zIndex = 394;
 const BASES = {
   claro: L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Mapa base © Esri, HERE, Garmin, OpenStreetMap', maxZoom: 16 }),
@@ -317,8 +316,8 @@ let baseAct = null, mapaAjustado = false;
 let tilesOk = false, tilesErr = 0, sinTiles = false;
 function vigilar(l) { (l.getLayers ? l.getLayers() : [l]).forEach((t) => {
   t.on('tileload', () => { tilesOk = true; });
-  t.on('tileerror', () => { if (tilesOk || sinTiles || ++tilesErr < 6) return; sinTiles = true; S.capas.col = true; S.capas.prin = true;
-    document.querySelectorAll('[data-capa=col],[data-capa=prin]').forEach((c) => { c.checked = true; }); $('map').style.background = '#F5F6F8';
+  t.on('tileerror', () => { if (tilesOk || sinTiles || ++tilesErr < 6) return; sinTiles = true; S.capas.col = true; S.capas.prin = true; S.capas.av = true; ponerBase('nada');
+    document.querySelectorAll('[data-capa=col],[data-capa=prin],[data-capa=av]').forEach((c) => { c.checked = true; }); const rn = document.querySelector('input[name=base][value=nada]'); if (rn) rn.checked = true;
     const lg = document.querySelector('#mapa .legend'); if (lg) lg.appendChild(el('span', 'note', 'No se pudo cargar el mapa base en este visor: se dibujan los límites de colonias y las vías principales.')); programarMapa(); }); }); }
 function ponerBase(k) { if (baseAct) map.removeLayer(baseAct); baseAct = BASES[k]; baseAct.addTo(map); if (baseAct.bringToBack) baseAct.bringToBack(); S.base = k; $('map').style.background = k === 'nada' ? '#F5F6F8' : '#ECEEF2'; }
 L.control.scale({ metric: true, imperial: false }).addTo(map);
@@ -338,7 +337,7 @@ function crearEstaciones() {
     estMarkers.addLayer(m); });
 }
 function crearColonias() {
-  colLayer = L.geoJSON(colonias, { pane: 'pcol', renderer: L.canvas({ pane: 'pcol' }), style: () => ({ weight: 0.5, color: '#8A909C', fillOpacity: 0 }),
+  colLayer = L.geoJSON(colonias, { pane: 'pcol', renderer: L.canvas({ pane: 'pcol' }), style: () => ({ weight: 0.5, color: '#B4B8C1', fillOpacity: 0 }),
     onEachFeature: (f, l) => { const i = feats.indexOf(f);
       l.on('mouseover', () => { l.setStyle({ weight: 2, color: '#A8283A' }); l.bringToFront && 0; }); l.on('mouseout', () => estilarColonias());
       l.on('click', (e) => { const rows = filtrar().filter((r) => r.ci === i); const box = el('div'); box.append(el('b', null, f.properties.n), el('br'), document.createTextNode(asignado ? fmt(rows.length) + ' servicios con los filtros elegidos' : 'Calculando…'));
@@ -350,7 +349,7 @@ let cntCol = [];
 function estilarColonias() {
   if (!colLayer) return; const rows = filtrar(); cntCol = new Array(feats.length).fill(0); for (const r of rows) if (r.ci >= 0) cntCol[r.ci]++; const mx = d3.max(cntCol) || 1, coro = capaOn('coropleta'), borde = capaOn('col');
   colLayer.eachLayer((l) => { const i = feats.indexOf(l.feature), n = cntCol[i], t = Math.sqrt(n / mx);
-    l.setStyle({ weight: borde ? 0.9 : 0.3, color: borde ? '#6B7280' : '#C9CDD5', opacity: borde || coro ? 0.8 : 0, fillColor: coro && n ? RAMP(0.1 + 0.9 * t) : '#fff', fillOpacity: coro && n ? 0.3 + 0.5 * t : 0 }); });
+    l.setStyle({ weight: borde ? 0.7 : 0.3, color: borde ? '#B4B8C1' : '#C9CDD5', opacity: borde || coro ? 0.8 : 0, fillColor: coro && n ? RAMP(0.1 + 0.9 * t) : '#fff', fillOpacity: coro && n ? 0.3 + 0.5 * t : 0 }); });
 }
 function crearZonas() {
   const b = bounds0.pad(0.15), del = d3.Delaunay.from(EST, (d) => d.lon, (d) => d.lat), vor = del.voronoi([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
@@ -385,8 +384,8 @@ function actualizarMapa() {
   if (capaOn('est')) { if (!estMarkers) crearEstaciones(); if (!map.hasLayer(estMarkers)) estMarkers.addTo(map); estMarkers.eachLayer((m) => { const e = m.getElement && m.getElement(); if (e) e.firstChild.classList.toggle('sel', S.estacion === m._e.estacion); }); } else if (estMarkers && map.hasLayer(estMarkers)) map.removeLayer(estMarkers);
   // calles
   for (const k of ['prin', 'av']) {
-    if (capaOn(k)) { if (!capasMapa[k]) { const arr = k === 'prin' ? calles.principal : calles.avenida, col = k === 'prin' ? '#4A1620' : '#8A909C';
-        capasMapa[k] = L.layerGroup(arr.map((d) => L.polyline(d.l.map((ln) => ln.map((p) => [p[1], p[0]])), { pane: 'pcalles', renderer: L.canvas({ pane: 'pcalles' }), color: col, weight: k === 'prin' ? 3 : 1.4, opacity: 0.75 }).bindTooltip(d.n, { sticky: true }))); }
+    if (capaOn(k)) { if (!capasMapa[k]) { const arr = k === 'prin' ? calles.principal : calles.avenida, col = k === 'prin' ? '#7C828E' : '#B4B8C1';
+        capasMapa[k] = L.layerGroup(arr.map((d) => L.polyline(d.l.map((ln) => ln.map((p) => [p[1], p[0]])), { pane: 'pcalles', renderer: L.canvas({ pane: 'pcalles' }), color: col, weight: k === 'prin' ? 2 : 1, opacity: 0.9 }).bindTooltip(d.n, { sticky: true }))); }
       if (!map.hasLayer(capasMapa[k])) capasMapa[k].addTo(map); } else if (capasMapa[k] && map.hasLayer(capasMapa[k])) map.removeLayer(capasMapa[k]);
   }
 }
