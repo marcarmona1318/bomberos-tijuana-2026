@@ -312,7 +312,14 @@ const BASES = {
   topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap · © OpenTopoMap (CC-BY-SA)', subdomains: 'abc', maxZoom: 17 }),
   nada: L.layerGroup(),
 };
-let baseAct = null;
+let baseAct = null, mapaAjustado = false;
+// si el visor bloquea las imágenes del mapa base, se dibujan colonias y avenidas para que el mapa se entienda
+let tilesOk = false, tilesErr = 0, sinTiles = false;
+function vigilar(l) { (l.getLayers ? l.getLayers() : [l]).forEach((t) => {
+  t.on('tileload', () => { tilesOk = true; });
+  t.on('tileerror', () => { if (tilesOk || sinTiles || ++tilesErr < 6) return; sinTiles = true; S.capas.col = true; S.capas.prin = true;
+    document.querySelectorAll('[data-capa=col],[data-capa=prin]').forEach((c) => { c.checked = true; }); $('map').style.background = '#F5F6F8';
+    const lg = document.querySelector('#mapa .legend'); if (lg) lg.appendChild(el('span', 'note', 'No se pudo cargar el mapa base en este visor: se dibujan los límites de colonias y las vías principales.')); programarMapa(); }); }); }
 function ponerBase(k) { if (baseAct) map.removeLayer(baseAct); baseAct = BASES[k]; baseAct.addTo(map); if (baseAct.bringToBack) baseAct.bringToBack(); S.base = k; $('map').style.background = k === 'nada' ? '#F5F6F8' : '#ECEEF2'; }
 L.control.scale({ metric: true, imperial: false }).addTo(map);
 const capasMapa = {}; // calor, puntos, col, zonas, calles, est
@@ -384,6 +391,7 @@ function actualizarMapa() {
   }
 }
 let mapaT = 0; function programarMapa() { cancelAnimationFrame(mapaT); mapaT = requestAnimationFrame(() => { if (S.vista === 'panorama') actualizarMapa(); }); }
+Object.values(BASES).forEach(vigilar);
 ponerBase(S.base);
 // panel
 document.querySelectorAll('input[name=base]').forEach((r) => r.addEventListener('change', () => { ponerBase(r.value); actualizarMapa(); }));
@@ -392,7 +400,7 @@ $('calor-radio').addEventListener('input', (e) => { S.heatR = +e.target.value; p
 $('calor-int').addEventListener('input', (e) => { S.heatI = +e.target.value; programarMapa(); });
 $('m-todo').addEventListener('click', () => map.fitBounds(bounds0));
 $('m-panel').addEventListener('click', () => $('panel').classList.toggle('cerrado'));
-if (innerWidth <= 760) $('panel').classList.add('cerrado');
+if (innerWidth < 1000) $('panel').classList.add('cerrado');
 let visT; const guardaBounds = () => { const b = map.getBounds(); S.bounds = { s: b.getSouth(), n: b.getNorth(), w: b.getWest(), e: b.getEast() }; };
 guardaBounds();
 map.on('moveend', () => { guardaBounds(); if (S.vis) { clearTimeout(visT); visT = setTimeout(() => render(true), 250); } });
@@ -553,7 +561,7 @@ function render(soloDatos) {
   syncControles();
   const rows = filtrar(); renderKpis(rows);
   if (S.vista === 'oport') { if (heat && map.hasLayer(heat)) map.removeLayer(heat); renderOport(); }
-  else if (S.vista === 'panorama') { renderEvo(rows); renderPatron(rows); renderTipos(); renderEstRank(); setTimeout(() => map.invalidateSize(), 0); programarMapa(); }
+  else if (S.vista === 'panorama') { renderEvo(rows); renderPatron(rows); renderTipos(); renderEstRank(); setTimeout(() => { map.invalidateSize(); if (!mapaAjustado) { mapaAjustado = true; map.fitBounds(bounds0); } programarMapa(); }, 0); }
   else { if (heat && map.hasLayer(heat)) map.removeLayer(heat); renderEstacion(rows); }
 }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => render(), 200); });
