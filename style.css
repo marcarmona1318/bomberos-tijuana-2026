@@ -130,8 +130,8 @@ header.top,.tabs,.filters,.kpis,.v>* { animation:rise var(--dur-slow) var(--ease
 .hall .n { font:400 44px/1 var(--font-sans); letter-spacing:-.035em; color:var(--accent-600); }
 .hall p { margin:0; font-size:16px; color:var(--ink-2); max-width:68ch; text-wrap:pretty; }
 .tbl-wrap { overflow-x:auto; margin:0 -12px; padding:0 12px; }
-.tbl { min-width:860px; display:flex; flex-direction:column; }
-.tr { display:grid; grid-template-columns:minmax(11rem,1.3fr) minmax(8rem,1.2fr) repeat(3,minmax(5.5rem,.8fr)) minmax(12rem,1.7fr); gap:12px; align-items:center; padding:0 12px; min-height:56px; border-top:1px solid var(--hairline); font:inherit; color:var(--ink); background:none; border-left:0; border-right:0; border-bottom:0; text-align:left; width:100%; }
+.tbl { min-width:1180px; display:flex; flex-direction:column; }
+.tr { display:grid; grid-template-columns:minmax(11rem,1.3fr) minmax(8rem,1.2fr) repeat(3,minmax(5.5rem,.8fr)) minmax(10rem,1.2fr) minmax(16rem,2.2fr); gap:12px; align-items:center; padding:0 12px; min-height:56px; border-top:1px solid var(--hairline); font:inherit; color:var(--ink); background:none; border-left:0; border-right:0; border-bottom:0; text-align:left; width:100%; }
 .tr.th { min-height:0; padding-bottom:8px; border-top:0; font:500 12px/1.3 var(--font-sans); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); align-items:end; }
 button.tr { cursor:pointer; transition:background-color var(--dur-fast) ease-out; } button.tr:hover { background:var(--subtle); border-radius:12px; } .tr.on { background:var(--accent-50); border-radius:12px; }
 .tr.ciudad { background:var(--subtle); border-radius:12px; border-top:0; margin-bottom:4px; }
@@ -140,6 +140,7 @@ button.tr { cursor:pointer; transition:background-color var(--dur-fast) ease-out
 .tr .dot { width:6px; height:6px; border-radius:50%; background:var(--warn); position:absolute; left:0; top:50%; margin-top:-3px; }
 .tr .c.bad { color:var(--warn); font-weight:500; } .tr .c.nd { color:var(--ink-3); }
 .tr .fl { font-size:13px; color:var(--ink-2); flex-direction:row; }
+.tr .ac { font-size:13px; line-height:1.45; color:var(--ink-2); gap:4px; padding:10px 0; } .tr .ac span+span { padding-top:4px; border-top:1px solid var(--hairline); }
 .tr .bar { width:100%; max-width:120px; }
 .cmp-sel { display:flex; flex-wrap:wrap; gap:16px; align-items:center; } .cmp-sel .vs { color:var(--ink-3); font-size:13px; }
 .cmp { display:grid; grid-template-columns:minmax(11rem,1.2fr) 1fr 1fr; }

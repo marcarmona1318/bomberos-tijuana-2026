@@ -420,6 +420,12 @@ function evaluar(m, ciudad, cargaMedia) {
   }
   return { cob: c, extra: f, flags: [...c, ...f] };
 }
+const ACCIONES = {
+  'Llegada lenta': 'Revisar tiempo de salida y ruta; ver si otra unidad cercana puede salir primero.',
+  'Muchos servicios lejos': 'Valorar apoyo de la estación más cercana o mover una unidad en horas pico.',
+  'Da muchos apoyos': 'Ver a quién apoya y si su zona queda sin cubrir.',
+  'Carga alta': 'Revisar personal y unidades en el bloque más ocupado; repartir carga con otra estación.'
+};
 const nombreCorto = (e) => nomEst(e) + (e === 'ESTACION 9' || e === 'ESTACION 16' ? '*' : '');
 function datosOport() {
   const rows = filtrar(['estacion', 'vis']), urows = filtrar(['estacion', 'vis'], U), gs = guardias(), gsz = gs.size;
@@ -451,7 +457,7 @@ function renderHallazgos(D) {
 function celda(v, fmtv, mal, extra) { const c = el('div', 'c' + (mal ? ' bad' : '') + (v == null ? ' nd' : '')); c.textContent = v == null ? '—' : fmtv(v); if (v == null) c.title = 'Menos de 30 registros: no alcanza para comparar'; if (extra) c.append(extra); return c; }
 function renderTabla(D) {
   const box = $('o-tabla'); box.replaceChildren();
-  const H = [['Estación', ''], ['Servicios por guardia', 'Servicios entre el número de guardias de 24 h. Muestra cuánto trabajo recibe.'], ['Llegan en 10 min o menos', 'Parte de los servicios en que la unidad llegó en 10 minutos o menos desde que salió. Más alto es mejor.'], ['Lejos (más de 5 km)', 'Parte de los servicios a más de 5 km en línea recta de la estación. Más bajo es mejor.'], ['Apoyos a otras', 'Parte de los servicios que fueron apoyo a otra estación o corporación.'], ['Qué revisar', '']];
+  const H = [['Estación', ''], ['Servicios por guardia', 'Servicios entre el número de guardias de 24 h. Muestra cuánto trabajo recibe.'], ['Llegan en 10 min o menos', 'Parte de los servicios en que la unidad llegó en 10 minutos o menos desde que salió. Más alto es mejor.'], ['Lejos (más de 5 km)', 'Parte de los servicios a más de 5 km en línea recta de la estación. Más bajo es mejor.'], ['Apoyos a otras', 'Parte de los servicios que fueron apoyo a otra estación o corporación.'], ['Qué revisar', ''], ['Qué hacer', 'Sugerencias para empezar. Confirmarlas con la operación: los datos muestran dónde mirar, no la causa.']];
   const hd = el('div', 'tr th'); H.forEach(([t, d]) => { const c = el('div', 'c', t); if (d) c.title = d; hd.appendChild(c); }); box.appendChild(hd);
   const barra = (v, max) => { const b = el('span', 'bar'), i = el('i'); i.style.width = Math.min(100, v / max * 100) + '%'; i.style.background = '#C9CDD5'; b.appendChild(i); return b; };
   const maxC = d3.max(D.lista, (x) => x.m.carga) || 1, ci = D.ciudad;
@@ -460,7 +466,8 @@ function renderTabla(D) {
     const n = el('div', 'c nm'); if (ev && ev.cob.length) n.appendChild(el('i', 'dot')); n.appendChild(el('span', null, nombre)); r.appendChild(n);
     r.appendChild(celda(m.carga, (v) => fmt1(v), ev && ev.extra.length, ciudad ? null : barra(m.carga, maxC)));
     r.appendChild(celda(m.a10, pc0, ev && ev.cob.includes('Llegada lenta'))); r.appendChild(celda(m.lejos, pc0, ev && ev.cob.includes('Muchos servicios lejos'))); r.appendChild(celda(m.apoyos, pc0, ev && ev.cob.includes('Da muchos apoyos')));
-    r.appendChild(el('div', 'c fl', ciudad ? 'Promedio de referencia' : ev.flags.length ? ev.flags.join(' · ') : '—')); box.appendChild(r);
+    r.appendChild(el('div', 'c fl', ciudad ? 'Promedio de referencia' : ev.flags.length ? ev.flags.join(' · ') : '—'));
+    const ac = el('div', 'c ac'); if (ciudad) ac.textContent = '—'; else if (!ev.flags.length) ac.textContent = 'Sin cambios por ahora.'; else for (const f of ev.flags) ac.appendChild(el('span', null, ACCIONES[f])); r.appendChild(ac); box.appendChild(r);
   };
   fila1('Toda la ciudad', ci, null, '', true); for (const x of D.lista) fila1(nombreCorto(x.e), x.m, x, x.e);
   const cob = D.urows.length / (D.rows.length || 1);
